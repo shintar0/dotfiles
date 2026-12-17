@@ -7,7 +7,7 @@
     "servers": {
       "silverbullet": {
         "type": "remote",
-        "url": "http://192.168.11.33:3000/.mcp"
+        "url": "http://localhost:3000/.mcp"
       }
     }
   }
