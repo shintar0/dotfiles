@@ -1,99 +1,82 @@
 # dotfiles
 
-## OS
+Ubuntu（自宅サーバ / デスクトップ）向けの最小構成の設定。
 
-- ubuntu
-- macOS（予定）
+## 含むもの
 
-## Target
+| 項目 | 内容 |
+|---|---|
+| シェル | zsh（履歴・補完・eza/bat/fzf・プラグイン） |
+| プロンプト | starship（Gruvbox Rainbow） |
+| AI / エディタ | OpenCode（`AGENTS.md` / 設定 / キーバインド） |
+| エディタ | Neovim / VSCode の設定 |
+| 端末 | Ghostty の設定 |
+| Git | `.gitconfig`（delta 連携） |
+| フォント | UDEV Gothic（install.sh が導入） |
+| 更新 | apt の自動更新を有効化 |
 
-- bash
-- bat
-- chrome
-- claude
-- eza
-- fzf
-- git
-- git-delta
-- ghostty
-- neovim
-- obsidian
-- ripgrep
-- starship
-- udev-gothic
-- vscode
+## 使い方
 
-## ENV
-
-### `DOTFILES_GIT_REBASE`
-
-> 指定なし -> false
-
-- true: `rebase`
-- false: `merge`
-
-### `DOTFILES_MAC`
-
-> [!NOTE]
-> 現在`dotfiles`はMacには未対応
-
-trueの場合下記の処理を追加（予定）
-
-- [homebrew](https://brew.sh/ja/)に対応（予定）
-- `.bash_profile`（予定）
-    - macOS にログインしたときに表示される “zsh がデフォルトになりました” という案内メッセージを表示しない（予定）
-    - macOS の bash は .bashrc を自動で読み込まないのでログインシェルでも .bashrc を読み込むようにする（予定）
-- `packages/brew_mac.txt`（予定）
-    - [docker-compose](https://docs.docker.com/compose/)（予定）    
-
-### `DOTFILES_HOST`
-
-> [!NOTE]
-> 現在`dotfiles`は`DOTFILES_HOST`には未対応
-
-下記全て予定
-
-- `packages/apt_host.txt`
-    - [ghostty](https://ghostty.org/)
-        - テーマ: UDEV Gothic 35NFLG
-        - フォント: Gruvbox Dark
-    - [mise](https://mise.jdx.dev/)
-    - [starship](https://starship.rs/ja-JP/)
-        - プリセット: [Gruvbox Rainbow](https://starship.rs/ja-JP/presets/gruvbox-rainbow)
-    - [VisualStudioCode](https://code.visualstudio.com/)
-        - [拡張] 日本語対応
-        - [拡張] テーマ
-        - settings.json
-
-## Usage
-
-- `clean.sh`: dotfiles の再インストールを安全に行うためのクリーン処理
-    - `--dry-run`: ドライランオプションをつけることで実行はされず、影響だけ確認できます。
-- `install.sh`: インストーラ実行コマンド（PKGインストール, SL作成, 設定の反映）
-- `make_executable.sh`: （dev）shファイルを実行可能に一括変更
-
-> [!TIP]
-> VSCodeDevcontainerではDockerfileでrepositoryをclone, `install.sh`を実行すること。dotfilesの変更を適用させる場合はキャッシュを使わずリビルドする必要がある。
-
-## Structure
-
-```txt
-dotfiles/
-├ bash/              # envごとの読込設定ファイル
-├ packages/          # envごとのインストールパッケージファイル
-├ .bashrc            # bash設定ファイル（ハブ）
-├ .gitconfig         # git設定ファイル
-├ install.sh         # インストーラ（メイン実行ファイル）
-├ make_executable.sh # shファイルを実行可能に一括変更（開発用ファイル）
-└ README.md
+```bash
+git clone git@github.com:shintar0/dotfiles.git ~/dotfiles
+cd ~/dotfiles
+./install.sh --dry-run   # 変更内容の確認
+./install.sh             # 適用
 ```
 
-## Docs
+何度実行しても同じ状態になる（冪等）。既存の設定ファイルは
+`<ファイル>.bak.<日時>` に退避してから symlink を張る。
 
-その他設計は[こちら](docs.md)を参照
+## install.sh がやること
+
+1. `packages/apt_common.txt` の不足パッケージを apt で導入
+2. zsh プラグインを `~/.local/share/zsh/plugins` に clone
+3. starship / Google Chrome / OpenCode を未導入なら導入
+4. UDEV Gothic を `~/.local/share/fonts` に導入
+5. apt の自動更新を有効化
+6. 設定ファイルの symlink を作成
+7. `zsh/env.zsh` を example から作成し、デフォルトシェルを zsh に
+
+## symlink 一覧
+
+| リポジトリ | リンク先 |
+|---|---|
+| `.zshrc` | `~/.zshrc` |
+| `.gitconfig` | `~/.gitconfig` |
+| `.claude/CLAUDE.md` | `~/.claude/CLAUDE.md` |
+| `.config/bat/config` | `~/.config/bat/config` |
+| `.config/nvim/init.lua` | `~/.config/nvim/init.lua` |
+| `.config/Code/User/settings.json` | `~/.config/Code/User/settings.json` |
+| `.config/ghostty/config.ghostty` | `~/.config/ghostty/config.ghostty` |
+| `.config/starship.toml` | `~/.config/starship.toml` |
+| `.config/opencode/AGENTS.md` | `~/.config/opencode/AGENTS.md` |
+| `.config/opencode/opencode.json` | `~/.config/opencode/opencode.json` |
+| `.config/opencode/cli.json` | `~/.config/opencode/cli.json` |
+| `.config/opencode/tui.json` | `~/.config/opencode/tui.json` |
+
+## 環境変数
+
+`zsh/env.zsh`（git 管理外、example から作成）にマシン固有の設定を書く。
+
+```zsh
+export DOTFILES_HOST=true   # starship などホスト向け設定を有効化
+```
+
+## 秘密情報
+
+* `.config/opencode/service.json` は端末ごとのパスワードを含むため **git 管理外**
+* `.git-credentials` も管理外
+* dotfiles に秘密情報を置かない
+
+## アンインストール
+
+```bash
+./clean.sh --dry-run
+./clean.sh
+```
+
+dotfiles を指している symlink だけを削除する（実体ファイルは残す）。
 
 ## License
 
-This repository uses a custom license.  
-Use of the software is not recommended. See [LICENSE.md](./LICENSE.md) for details.
-日本語版は [LICENSE.ja.md](./LICENSE.ja.md) を参照してください。
+[LICENSE.md](LICENSE.md) / [LICENSE.ja.md](LICENSE.ja.md)

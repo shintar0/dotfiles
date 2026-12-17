@@ -1,6 +1,18 @@
+# apt で入れるもの（install.sh が不足分だけ導入する）
+# 基本
+curl
+wget
+gpg
+unzip
+git
+fontconfig
+
+# シェル
+zsh
 bat
 fzf
 git-delta
-neovim
 ripgrep
-zsh
+
+# エディタ
+neovim

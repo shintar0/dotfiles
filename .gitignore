@@ -1,5 +1,8 @@
-# Zshの環境変数をおいておくファイル
-# git管理せずマシン固有の設定を記述する
+# Zsh のマシン固有設定（install.sh が example から作成）
 zsh/env.zsh
+
 # Git
 .git-credentials
+
+# OpenCode のサービス用パスワード（端末ごとに発行される）
+.config/opencode/service.json

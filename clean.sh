@@ -1,104 +1,47 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# install.sh が張った symlink を削除する。
+# リポジトリ外を指しているリンクは消さない。
+#
+# 使い方:
+#   ./clean.sh --dry-run   削除対象を表示
+#   ./clean.sh             削除する
+set -euo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "$0")" && pwd)"
-DRY_RUN=false
+DRY_RUN=0
+[ "${1:-}" = "--dry-run" ] && DRY_RUN=1
 
-# ============================
-# 引数処理
-# ============================
-for arg in "$@"; do
-  case "$arg" in
-    --dry-run)
-      DRY_RUN=true
-      echo "[INFO] Dry-run mode enabled (no changes will be made)"
-      ;;
-  esac
-done
-
-files_and_paths=(
-  ".zshrc:$HOME/.zshrc"
-  ".gitconfig:$HOME/.gitconfig"
-  ".claude/CLAUDE.md:$HOME/.claude/CLAUDE.md"
-  ".config/bat/config:$HOME/.config/bat/config"
-  ".config/Code/User/settings.json:$HOME/.config/Code/User/settings.json"
-  ".config/ghostty/config.ghostty:$HOME/.config/ghostty/config.ghostty"
-  ".config/nvim/init.lua:$HOME/.config/nvim/init.lua"
+targets=(
+	"$HOME/.zshrc"
+	"$HOME/.gitconfig"
+	"$HOME/.claude/CLAUDE.md"
+	"$HOME/.config/bat/config"
+	"$HOME/.config/nvim/init.lua"
+	"$HOME/.config/Code/User/settings.json"
+	"$HOME/.config/ghostty/config.ghostty"
+	"$HOME/.config/starship.toml"
+	"$HOME/.config/opencode/AGENTS.md"
+	"$HOME/.config/opencode/opencode.json"
+	"$HOME/.config/opencode/cli.json"
+	"$HOME/.config/opencode/tui.json"
 )
 
-# ============================
-# パッケージ確認
-# ============================
-check_packages() {
-  echo "=== Checking installed packages ==="
-
-  for pkg_file in "$DOTFILES_DIR"/packages/*.txt; do
-    echo "[FILE] $pkg_file"
-    while IFS= read -r pkg; do
-      [[ -z "$pkg" || "$pkg" =~ ^# ]] && continue
-
-      echo -n "Checking $pkg ... "
-
-      if dpkg -s "$pkg" >/dev/null 2>&1; then
-        echo "installed (apt)"
-        continue
-      fi
-
-      if command -v snap >/dev/null 2>&1 && snap list "$pkg" >/dev/null 2>&1; then
-        echo "installed (snap)"
-        continue
-      fi
-
-      if command -v flatpak >/dev/null 2>&1 && flatpak list | grep -q "$pkg"; then
-        echo "installed (flatpak)"
-        continue
-      fi
-
-      echo "not installed"
-    done < "$pkg_file"
-  done
-}
-
-# ============================
-# シンボリックリンク削除
-# ============================
-remove_symlinks() {
-  echo "=== Removing symlinks ==="
-
-  for entry in "${files_and_paths[@]}"; do
-    IFS=":" read -r source_file destination_path <<< "$entry"
-
-    if [ -L "$destination_path" ]; then
-      echo "Removing symlink: $destination_path"
-
-      if [ "$DRY_RUN" = false ]; then
-        rm "$destination_path"
-      fi
-    else
-      echo "Skipping (not a symlink): $destination_path"
-    fi
-  done
-}
-
-# ============================
-# バックアップ削除
-# ============================
-remove_backups() {
-  echo "=== Removing backup files (*.bak) ==="
-
-  find "$HOME" -maxdepth 1 -name "*.bak" | while read -r file; do
-    echo "Deleting backup: $file"
-
-    if [ "$DRY_RUN" = false ]; then
-      rm "$file"
-    fi
-  done
-}
-
-# ============================
-# 実行フロー
-# ============================
-check_packages
-remove_symlinks
-remove_backups
-
-echo "[INFO] Clean completed (dry-run: $DRY_RUN)"
+for target in "${targets[@]}"; do
+	if [ ! -L "$target" ]; then
+		continue
+	fi
+	dest="$(readlink "$target")"
+	case "$dest" in
+	"$DOTFILES_DIR"/*)
+		if [ "$DRY_RUN" -eq 1 ]; then
+			echo "[dry-run] rm $target"
+		else
+			rm "$target"
+			echo "[INFO] 削除: $target"
+		fi
+		;;
+	*)
+		echo "[INFO] スキップ（dotfiles 外を指している）: $target → $dest"
+		;;
+	esac
+done
