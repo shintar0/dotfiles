@@ -133,6 +133,10 @@ install_font() {
 		return
 	fi
 	log "[INFO] UDEV Gothic を導入"
+	if [ "$DRY_RUN" -eq 1 ]; then
+		log "[dry-run] UDEV Gothic を GitHub Releases から ${font_dir} へ導入"
+		return
+	fi
 	local url
 	url="$(curl -fsSL https://api.github.com/repos/yuru7/udev-gothic/releases/latest |
 		grep -oP '"browser_download_url":\s*"\K[^"]+UDEVGothic_NF[^"]+\.zip' | head -1)"
