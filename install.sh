@@ -116,7 +116,7 @@ install_chrome() {
 }
 
 install_opencode() {
-	if command -v opencode >/dev/null 2>&1; then
+	if command -v opencode >/dev/null 2>&1 || [ -x "${HOME}/.opencode/bin/opencode" ]; then
 		log "[INFO] OpenCode: 導入済み"
 		return
 	fi
@@ -226,12 +226,14 @@ setup_shell() {
 		log "[WARN] zsh が見つかりません"
 		return
 	fi
-	if [ "$SHELL" = "$zsh_path" ]; then
+	local user_name
+	user_name="$(id -un)"
+	if [ "${SHELL:-}" = "$zsh_path" ]; then
 		log "[INFO] デフォルトシェル: zsh"
 		return
 	fi
 	log "[INFO] デフォルトシェルを zsh に変更"
-	run sudo chsh -s "$zsh_path" "$USER"
+	run sudo chsh -s "$zsh_path" "$user_name"
 }
 
 # ============================
