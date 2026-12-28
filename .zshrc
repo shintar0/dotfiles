@@ -9,6 +9,9 @@ fi
 # ===== 共通設定 =====
 source "${DOTFILES_DIR}/zsh/common.zsh"
 
+# ===== mise（starship などの shim を PATH に追加）=====
+command -v mise >/dev/null 2>&1 && eval "$(mise activate zsh)"
+
 # ===== Starship =====
 if command -v starship >/dev/null 2>&1; then
     eval "$(starship init zsh)"
@@ -20,6 +23,4 @@ export QT_IM_MODULE=fcitx
 export XMODIFIERS=@im=fcitx
 
 # ===== 入っている場合だけ使うツール =====
-command -v mise >/dev/null 2>&1 && eval "$(mise activate zsh)"
 command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
-[ -d "${HOME}/.opencode/bin" ] && export PATH="${HOME}/.opencode/bin:${PATH}"

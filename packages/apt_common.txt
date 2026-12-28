@@ -9,6 +9,7 @@ fontconfig
 
 # シェル
 zsh
+zoxide
 bat
 fzf
 git-delta

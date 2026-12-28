@@ -6,7 +6,7 @@
 #   ./install.sh             適用する
 #
 # 入れるもの:
-#   apt パッケージ（packages/apt_common.txt）/ zsh プラグイン / starship
+#   mise / apt パッケージ（packages/apt_common.txt）/ zsh プラグイン / starship
 #   Google Chrome / OpenCode / UDEV Gothic / apt 自動更新 / 各設定の symlink
 set -euo pipefail
 
@@ -71,8 +71,36 @@ install_zsh_plugins() {
 	fi
 }
 
+
 # ============================
-# 3. ツール（未導入のものだけ）
+# 3. mise（starship / OpenCode などの管理）
+# ============================
+install_mise() {
+	if command -v mise >/dev/null 2>&1; then
+		log "[INFO] mise: 導入済み"
+		return
+	fi
+	log "[INFO] mise を導入（apt リポジトリ）"
+	if [ "$DRY_RUN" -eq 1 ]; then
+		log "[dry-run] mise の apt リポジトリを追加して mise を導入"
+		return
+	fi
+	sudo apt-get update -qq
+	sudo apt-get install -y curl gpg
+	sudo install -dm 755 /etc/apt/keyrings
+	curl -fsSL https://mise.jdx.dev/gpg-key.pub |
+		gpg --dearmor |
+		sudo tee /etc/apt/keyrings/mise-archive-keyring.gpg >/dev/null
+	sudo chmod 644 /etc/apt/keyrings/mise-archive-keyring.gpg
+	echo "deb [signed-by=/etc/apt/keyrings/mise-archive-keyring.gpg arch=amd64,arm64] https://mise.jdx.dev/deb stable main" |
+		sudo tee /etc/apt/sources.list.d/mise.list >/dev/null
+	sudo chmod 644 /etc/apt/sources.list.d/mise.list
+	sudo apt-get update -qq
+	sudo apt-get install -y mise
+}
+
+# ============================
+# 4. ツール（未導入のものだけ）
 # ============================
 install_eza() {
 	if command -v eza >/dev/null 2>&1; then
@@ -95,12 +123,19 @@ install_eza() {
 }
 
 install_starship() {
-	if command -v starship >/dev/null 2>&1; then
-		log "[INFO] starship: 導入済み"
+	if ! command -v mise >/dev/null 2>&1; then
+		log "[WARN] mise が見つかりません。starship は mise 経由で導入するためスキップ"
 		return
 	fi
-	log "[INFO] starship を導入"
-	run bash -c 'curl -sS https://starship.rs/install.sh | sh -s -- --yes'
+	if mise which starship >/dev/null 2>&1; then
+		log "[INFO] starship: 導入済み (mise)"
+		return
+	fi
+	if command -v starship >/dev/null 2>&1; then
+		log "[WARN] mise 管理外の starship が見つかります: $(command -v starship)（移行するには手動バイナリを削除）"
+	fi
+	log "[INFO] starship を導入 (mise)"
+	run mise use -g starship@latest
 }
 
 install_chrome() {
@@ -116,12 +151,16 @@ install_chrome() {
 }
 
 install_opencode() {
-	if command -v opencode >/dev/null 2>&1 || [ -x "${HOME}/.opencode/bin/opencode" ]; then
-		log "[INFO] OpenCode: 導入済み"
+	if ! command -v mise >/dev/null 2>&1; then
+		log "[WARN] mise が見つかりません。OpenCode は mise 経由で導入するためスキップ"
 		return
 	fi
-	log "[INFO] OpenCode を導入"
-	run bash -c 'curl -fsSL https://opencode.ai/install | bash'
+	if mise which opencode >/dev/null 2>&1; then
+		log "[INFO] OpenCode: 導入済み (mise)"
+		return
+	fi
+	log "[INFO] OpenCode を導入 (mise)"
+	run mise use -g opencode@latest
 }
 
 install_font() {
@@ -247,6 +286,7 @@ main() {
 	log "dotfiles: ${DOTFILES_DIR}"
 	[ "$DRY_RUN" -eq 1 ] && log "（dry-run: 変更しません）"
 
+	install_mise
 	install_packages
 	install_zsh_plugins
 	install_eza

@@ -31,7 +31,7 @@ cd ~/dotfiles
 
 1. `packages/apt_common.txt` の不足パッケージを apt で導入
 2. zsh プラグインを `~/.local/share/zsh/plugins` に clone
-3. starship / Google Chrome / OpenCode を未導入なら導入
+3. mise を導入し、starship / Google Chrome / OpenCode を未導入なら導入
 4. UDEV Gothic を `~/.local/share/fonts` に導入
 5. apt の自動更新を有効化
 6. 設定ファイルの symlink を作成
