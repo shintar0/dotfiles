@@ -6,7 +6,7 @@
 
 ## 環境
 - `~/dotfiles` は現在壊れており、再構築中。設定はグローバル（`~/.config/...`）に直接置く。
-- 再構築の計画と現状は SilverBullet の `Dev/Dotfiles` と `Projects/Dotfiles 再構築` に記録する。
+- 再構築の計画と現状は SilverBullet の `Dev/Dotfiles` と `Projects/Dotfiles 追加修正` に記録する。
 
 ## SilverBullet への記録
 MCP サーバー `silverbullet`（スペース `Notes`）を使う。
