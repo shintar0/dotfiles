@@ -1,0 +1,10 @@
+#!/bin/sh
+unset SESSION_MANAGER
+unset DBUS_SESSION_BUS_ADDRESS
+
+# Fcitx5は安全のために一旦コメントアウトし、環境変数のみ保持
+export GTK_IM_MODULE=fcitx
+export QT_IM_MODULE=fcitx
+export XMODIFIERS=@im=fcitx
+
+exec startxfce4

@@ -6,6 +6,7 @@ gpg
 unzip
 git
 fontconfig
+libatomic1
 
 # シェル
 zsh

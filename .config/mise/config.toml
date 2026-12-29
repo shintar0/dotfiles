@@ -1,0 +1,10 @@
+[tools]
+bun = "latest"
+node = "latest"
+"npm:wrangler" = "latest"
+opencode = "latest"
+starship = "latest"
+
+[settings]
+# 新リリースを 24 時間保留してから採用する（mise 既定値だが方針として明示）
+minimum_release_age = "24h"

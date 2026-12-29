@@ -13,6 +13,8 @@ Ubuntu（自宅サーバ / デスクトップ）向けの最小構成の設定�
 | 端末 | Ghostty の設定 |
 | Git | `.gitconfig`（delta 連携） |
 | フォント | UDEV Gothic（install.sh が導入） |
+| ツール管理 | mise（`config.toml`：node / bun / wrangler / starship / OpenCode、24h 待機） |
+| デスクトップ | KasmVNC / XFCE（`xstartup`・`kasmvnc.yaml`）、fcitx5 自動起動 |
 | 更新 | apt の自動更新を有効化 |
 
 ## 使い方
@@ -31,7 +33,7 @@ cd ~/dotfiles
 
 1. `packages/apt_common.txt` の不足パッケージを apt で導入
 2. zsh プラグインを `~/.local/share/zsh/plugins` に clone
-3. mise を導入し、starship / Google Chrome / OpenCode を未導入なら導入
+3. mise を導入し、`config.toml` を信頼してツール（starship / OpenCode / node / bun / wrangler）を導入。Google Chrome も未導入なら導入
 4. UDEV Gothic を `~/.local/share/fonts` に導入
 5. apt の自動更新を有効化
 6. 設定ファイルの symlink を作成
@@ -53,6 +55,11 @@ cd ~/dotfiles
 | `.config/opencode/opencode.json` | `~/.config/opencode/opencode.json` |
 | `.config/opencode/cli.json` | `~/.config/opencode/cli.json` |
 | `.config/opencode/tui.json` | `~/.config/opencode/tui.json` |
+| `.config/mise/config.toml` | `~/.config/mise/config.toml` |
+| `.config/git/ignore` | `~/.config/git/ignore` |
+| `.config/autostart/org.fcitx.Fcitx5.desktop` | `~/.config/autostart/org.fcitx.Fcitx5.desktop` |
+| `.vnc/xstartup` | `~/.vnc/xstartup` |
+| `.vnc/kasmvnc.yaml` | `~/.vnc/kasmvnc.yaml` |
 
 ## 環境変数
 
@@ -66,6 +73,7 @@ export DOTFILES_HOST=true   # starship などホスト向け設定を有効化
 
 * `.config/opencode/service.json` は端末ごとのパスワードを含むため **git 管理外**
 * `.git-credentials` も管理外
+* `~/.vnc/passwd`（KasmVNC のパスワード）も管理外
 * dotfiles に秘密情報を置かない
 
 ## アンインストール

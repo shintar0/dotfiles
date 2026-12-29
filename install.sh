@@ -228,6 +228,11 @@ symlinks=(
 	".config/opencode/opencode.json:$HOME/.config/opencode/opencode.json"
 	".config/opencode/cli.json:$HOME/.config/opencode/cli.json"
 	".config/opencode/tui.json:$HOME/.config/opencode/tui.json"
+	".config/mise/config.toml:$HOME/.config/mise/config.toml"
+	".config/git/ignore:$HOME/.config/git/ignore"
+	".config/autostart/org.fcitx.Fcitx5.desktop:$HOME/.config/autostart/org.fcitx.Fcitx5.desktop"
+	".vnc/xstartup:$HOME/.vnc/xstartup"
+	".vnc/kasmvnc.yaml:$HOME/.vnc/kasmvnc.yaml"
 )
 
 create_symlinks() {
@@ -287,6 +292,10 @@ main() {
 	[ "$DRY_RUN" -eq 1 ] && log "（dry-run: 変更しません）"
 
 	install_mise
+	if command -v mise >/dev/null 2>&1 && [ -f "${DOTFILES_DIR}/.config/mise/config.toml" ]; then
+		log "[INFO] mise: config.toml を信頼"
+		run mise trust "${DOTFILES_DIR}/.config/mise/config.toml" || true
+	fi
 	install_packages
 	install_zsh_plugins
 	install_eza
@@ -296,6 +305,10 @@ main() {
 	install_font
 	enable_unattended_upgrades
 	create_symlinks
+	if command -v mise >/dev/null 2>&1 && [ -f "${DOTFILES_DIR}/.config/mise/config.toml" ]; then
+		log "[INFO] mise: config.toml のツールを導入"
+		run mise install
+	fi
 	setup_shell
 
 	log "[INFO] 完了"

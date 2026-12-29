@@ -1,0 +1,9 @@
+logging:
+  log_writer_name: all
+  log_dest: logfile
+  level: 100
+network:
+  ssl:
+    pem_certificate: /home/shintar0/.local/share/silverbullet-tls/server.crt
+    pem_key: /home/shintar0/.local/share/silverbullet-tls/server.key
+    require_ssl: true
