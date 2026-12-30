@@ -14,7 +14,7 @@ Ubuntu（自宅サーバ / デスクトップ）向けの最小構成の設定�
 | Git | `.gitconfig`（delta 連携） |
 | フォント | UDEV Gothic（install.sh が導入） |
 | ツール管理 | mise（`config.toml`：node / bun / wrangler / starship / OpenCode、24h 待機） |
-| デスクトップ | KasmVNC / XFCE（`xstartup`・`kasmvnc.yaml`）、fcitx5 自動起動 |
+| デスクトップ | KasmVNC / XFCE（`xstartup`・`kasmvnc.yaml`）、fcitx5 自動起動、既定アプリ（`mimeapps.list`） |
 | 更新 | apt の自動更新を有効化 |
 
 ## 使い方
@@ -58,6 +58,7 @@ cd ~/dotfiles
 | `.config/mise/config.toml` | `~/.config/mise/config.toml` |
 | `.config/git/ignore` | `~/.config/git/ignore` |
 | `.config/autostart/org.fcitx.Fcitx5.desktop` | `~/.config/autostart/org.fcitx.Fcitx5.desktop` |
+| `.config/mimeapps.list` | `~/.config/mimeapps.list` |
 | `.vnc/xstartup` | `~/.vnc/xstartup` |
 | `.vnc/kasmvnc.yaml` | `~/.vnc/kasmvnc.yaml` |
 

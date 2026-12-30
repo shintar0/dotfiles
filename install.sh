@@ -246,6 +246,7 @@ symlinks=(
 	".config/mise/config.toml:$HOME/.config/mise/config.toml"
 	".config/git/ignore:$HOME/.config/git/ignore"
 	".config/autostart/org.fcitx.Fcitx5.desktop:$HOME/.config/autostart/org.fcitx.Fcitx5.desktop"
+	".config/mimeapps.list:$HOME/.config/mimeapps.list"
 	".vnc/xstartup:$HOME/.vnc/xstartup"
 	".vnc/kasmvnc.yaml:$HOME/.vnc/kasmvnc.yaml"
 )
