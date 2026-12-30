@@ -33,7 +33,7 @@ cd ~/dotfiles
 
 1. `packages/apt_common.txt` の不足パッケージを apt で導入
 2. zsh プラグインを `~/.local/share/zsh/plugins` に clone
-3. mise を導入し、`config.toml` を信頼してツール（starship / OpenCode / node / bun / wrangler）を導入。Google Chrome も未導入なら導入
+3. mise を導入（Ubuntu 26.04+ は `ppa:jdxcode/mise`、それ以外は `mise.jdx.dev/deb`）し、`config.toml` を信頼してツール（starship / OpenCode / node / bun / wrangler）を導入。Google Chrome も未導入なら導入
 4. UDEV Gothic を `~/.local/share/fonts` に導入
 5. apt の自動更新を有効化
 6. 設定ファイルの symlink を作成

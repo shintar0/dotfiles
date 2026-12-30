@@ -80,6 +80,21 @@ install_mise() {
 		log "[INFO] mise: 導入済み"
 		return
 	fi
+	local version_id
+	version_id="$(. /etc/os-release 2>/dev/null; printf '%s' "${VERSION_ID:-}")"
+	if dpkg --compare-versions "${version_id:-0}" ge "26.04"; then
+		log "[INFO] mise を導入（PPA: ppa:jdxcode/mise）"
+		if [ "$DRY_RUN" -eq 1 ]; then
+			log "[dry-run] ppa:jdxcode/mise を追加して mise を導入"
+			return
+		fi
+		sudo apt-get update -qq
+		sudo apt-get install -y software-properties-common
+		sudo add-apt-repository -y ppa:jdxcode/mise
+		sudo apt-get update -qq
+		sudo apt-get install -y mise
+		return
+	fi
 	log "[INFO] mise を導入（apt リポジトリ）"
 	if [ "$DRY_RUN" -eq 1 ]; then
 		log "[dry-run] mise の apt リポジトリを追加して mise を導入"
